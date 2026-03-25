@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ApplyWise — College Application Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --ink:#0a0a0f;--paper:#f5f3ee;--cream:#faf9f5;
+  --accent:#c8f03c;--accent-dark:#9bbf1a;
+  --muted:#6b6b7b;--border:#e0ddd6;--card:#fff;
+  --danger:#ff4d4d;--safe:#22c55e;--reach:#f97316;
+  --blue:#3b82f6;--purple:#8b5cf6;
+  --admin-bg:#0d1117;--admin-card:#161b22;--admin-border:#30363d;--admin-text:#e6edf3;--admin-muted:#8b949e;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Sora',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;-webkit-tap-highlight-color:transparent}
+
+/* ══ LANDING ══ */
+#landing{min-height:100vh;display:flex;flex-direction:column}
+.land-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 48px;border-bottom:1px solid var(--border);background:var(--cream);position:sticky;top:0;z-index:100}
+.logo{font-family:'Instrument Serif',serif;font-size:26px;letter-spacing:-.5px}
+.logo span{color:var(--accent-dark);font-style:italic}
+.land-nav-links{display:flex;gap:10px;align-items:center}
+.btn-ghost{background:none;border:1.5px solid var(--border);color:var(--muted);font-family:'Sora',sans-serif;font-size:13px;font-weight:600;padding:9px 20px;border-radius:100px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+.btn-primary{background:var(--ink);color:var(--accent);border:none;font-family:'Sora',sans-serif;font-size:13px;font-weight:700;padding:9px 22px;border-radius:100px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.land-hero{flex:1;display:grid;grid-template-columns:1fr 1fr;max-width:1200px;margin:0 auto;padding:80px 48px;align-items:center}
+.hero-left{padding-right:60px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:100px;margin-bottom:28px}
+.hero-badge::before{content:'';width:6px;height:6px;background:var(--ink);border-radius:50%}
+.hero-h1{font-family:'Instrument Serif',serif;font-size:clamp(40px,5vw,66px);line-height:1.06;letter-spacing:-1.5px;margin-bottom:22px}
+.hero-h1 em{font-style:italic;color:var(--accent-dark)}
+.hero-sub{font-size:16px;color:var(--muted);line-height:1.7;margin-bottom:36px;max-width:420px}
+.hero-cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn-large{background:var(--ink);color:var(--accent);border:none;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;padding:15px 34px;border-radius:100px;cursor:pointer;transition:all .2s}
+.btn-large:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.hero-note{font-size:12px;color:var(--muted);font-weight:500}
+.hero-right{position:relative}
+.mock-card{background:var(--card);border-radius:20px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.1),0 0 0 1px var(--border)}
+.mock-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.mock-title{font-weight:700;font-size:14px}
+.mock-ring{position:relative;width:48px;height:48px}
+.mock-ring svg{width:48px;height:48px}
+.mock-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.mock-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.mock-row:last-child{border-bottom:none}
+.mock-icon{font-size:18px}
+.mock-label{font-size:12px;color:var(--muted)}
+.mock-val{font-size:13px;font-weight:600;margin-top:1px}
+.mock-tag{margin-left:auto;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:.05em;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.float-badge{position:absolute;background:var(--accent);border-radius:14px;padding:10px 16px;font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.float-badge.top-right{top:-18px;right:-18px}
+.float-badge.bottom-left{bottom:-18px;left:-18px}
+.land-features{background:var(--ink);padding:80px 48px}
+.features-inner{max-width:1100px;margin:0 auto}
+.features-label{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px}
+.features-h2{font-family:'Instrument Serif',serif;font-size:42px;color:#fff;letter-spacing:-1px;margin-bottom:48px;line-height:1.1}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feature-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px;transition:background .2s}
+.feature-card:hover{background:rgba(255,255,255,.09)}
+.feature-icon{font-size:28px;margin-bottom:16px}
+.feature-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:8px}
+.feature-desc{font-size:13px;color:rgba(255,255,255,.5);line-height:1.6}
+.land-footer{background:var(--cream);border-top:1px solid var(--border);padding:28px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.footer-left{font-size:13px;color:var(--muted)}
+.footer-left strong{color:var(--ink)}
+.footer-right{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* ══ AUTH WALL ══ */
+#authWall{display:none;min-height:100vh;align-items:center;justify-content:center;background:var(--paper)}
+.auth-box{background:var(--card);border-radius:20px;padding:40px 36px;width:100%;max-width:420px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.08)}
+.auth-logo{font-family:'Instrument Serif',serif;font-size:28px;margin-bottom:8px}
+.auth-logo span{color:var(--accent-dark);font-style:italic}
+.auth-sub{font-size:14px;color:var(--muted);margin-bottom:28px}
+.auth-tabs{display:flex;gap:4px;background:var(--paper);border-radius:10px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;background:none;border:none;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;padding:8px;border-radius:7px;cursor:pointer;color:var(--muted);transition:all .15s}
+.auth-tab.active{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.auth-field{margin-bottom:14px}
+.auth-field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;margin-bottom:6px}
+.auth-field input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Sora',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s}
+.auth-field input:focus{border-color:var(--ink)}
+.btn-auth{width:100%;background:var(--ink);color:#fff;border:none;font-family:'Sora',sans-serif;font-size:14px;font-weight:700;padding:13px;border-radius:12px;cursor:pointer;margin-top:8px;transition:all .15s}
+.btn-auth:hover{background:#2a2a3e}
+.btn-auth:disabled{opacity:.5;cursor:not-allowed}
+.auth-error{font-size:13px;color:var(--danger);margin-top:10px;text-align:center;min-height:20px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.btn-google{width:100%;background:#fff;color:var(--ink);border:1.5px solid var(--border);font-family:'Sora',sans-serif;font-size:14px;font-weight:600;padding:12px;border-radius:12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-google:hover{border-color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+/* ══ APP ══ */
+#app{display:none;min-height:100vh;flex-direction:column}
+.app-header{background:var(--ink);padding:0 32px}
+.app-top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap;gap:10px}
+.app-brand{font-family:'Instrument Serif',serif;font-size:22px;color:#fff;letter-spacing:-.5px}
+.app-brand span{color:var(--accent);font-style:italic}
+.app-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn-save{background:var(--accent);color:var(--ink);border:none;font-family:'Sora',sans-serif;font-size:12px;font-weight:700;padding:9px 18px;border-radius:100px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-save:hover{background:var(--accent-dark);color:#fff}
+.btn-outline-sm{background:rgba(255,255,255,.07);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.12);font-family:'Sora',sans-serif;font-size:12px;font-weight:600;padding:9px 16px;border-radius:100px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-outline-sm:hover{background:rgba(255,255,255,.14);color:#fff}
+.app-hero{padding:24px 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.app-name{font-family:'Instrument Serif',serif;font-size:32px;color:#fff;letter-spacing:-.5px}
+.app-meta{margin-top:4px;color:rgba(255,255,255,.4);font-size:13px}
+.progress-bar-wrap{flex:1;max-width:260px}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.35);margin-bottom:8px}
+.progress-bar{height:5px;background:rgba(255,255,255,.08);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:100px;transition:width .5s ease}
+.app-tabs{display:flex;gap:2px;margin-top:22px;overflow-x:auto;scrollbar-width:none}
+.app-tabs::-webkit-scrollbar{display:none}
+.app-tab{background:none;border:none;color:rgba(255,255,255,.4);font-family:'Sora',sans-serif;font-size:13px;font-weight:600;padding:10px 16px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.app-tab:hover{color:rgba(255,255,255,.7)}
+.app-tab.active{background:var(--paper);color:var(--ink)}
+.app-body{flex:1;padding:28px 32px 80px;max-width:820px;margin:0 auto;width:100%}
+.reminder-bar{background:#fffbe8;border-bottom:1px solid #fde68a;padding:8px 32px;font-size:12px;color:#78580a}
+.sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.sec-title{font-family:'Instrument Serif',serif;font-size:26px;letter-spacing:-.5px}
+.btn-add{background:var(--ink);color:#fff;border:none;font-family:'Sora',sans-serif;font-size:12px;font-weight:700;padding:10px 20px;border-radius:100px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-add:hover{background:#2a2a3e;transform:translateY(-1px)}
+.profile-panel{background:var(--card);border-radius:16px;padding:28px;border:1px solid var(--border)}
+.profile-row{display:flex;padding:12px 0;border-bottom:1px solid var(--border);align-items:baseline;gap:12px}
+.profile-row:last-child{border-bottom:none}
+.profile-key{width:130px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.profile-val{font-size:15px;font-weight:500}
+.profile-val.empty{color:#c8c8d0;font-weight:400;font-style:italic}
+.btn-edit{background:var(--paper);border:1px solid var(--border);color:var(--muted);font-family:'Sora',sans-serif;font-size:12px;font-weight:600;padding:8px 16px;border-radius:100px;cursor:pointer;transition:all .15s}
+.btn-edit:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.stat-card{background:var(--card);border-radius:14px;padding:18px 14px;text-align:center;border:1px solid var(--border)}
+.stat-icon{font-size:22px;margin-bottom:6px}
+.stat-num{font-family:'Instrument Serif',serif;font-size:32px;line-height:1}
+.stat-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;margin-top:4px}
+.items-list{display:flex;flex-direction:column;gap:10px}
+.item-card{background:var(--card);border-radius:14px;padding:18px 20px;border:1px solid var(--border);transition:box-shadow .15s;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.item-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.07)}
+.item-left{flex:1;min-width:0}
+.item-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.item-desc{font-size:12px;color:#9999aa;margin-top:6px;line-height:1.5}
+.item-actions{display:flex;gap:8px;margin-top:12px}
+.btn-sm{font-family:'Sora',sans-serif;font-size:11px;font-weight:700;padding:5px 14px;border-radius:100px;cursor:pointer;border:none;transition:all .15s}
+.btn-sm-edit{background:var(--paper);color:var(--muted);border:1px solid var(--border)}
+.btn-sm-edit:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-sm-del{background:#fff2f2;color:#cc2222;border:1px solid #ffd5d5}
+.btn-sm-del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.tag{font-size:10px;font-weight:700;padding:4px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:.06em;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.tag-blue{background:#e8f0ff;color:#2947a3}.tag-green{background:#e8fff0;color:#0a7a35}
+.tag-yellow{background:#fffbe8;color:#8a6a00}.tag-red{background:#fff2f2;color:#cc2222}
+.tag-purple{background:#f3eeff;color:#5b21b6}.tag-gray{background:#f3f4f6;color:#555}
+.tag-lime{background:#f2ffe8;color:#3a7a00}
+.empty-state{text-align:center;padding:52px 20px;color:var(--muted)}
+.empty-icon{font-size:42px;margin-bottom:12px}
+.empty-text{font-size:14px;margin-bottom:18px}
+.btn-dashed{background:none;border:1.5px dashed var(--border);color:var(--muted);font-family:'Sora',sans-serif;font-size:13px;font-weight:600;padding:10px 22px;border-radius:100px;cursor:pointer;transition:all .15s}
+.btn-dashed:hover{border-color:var(--ink);color:var(--ink)}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.analytics-card{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--border)}
+.analytics-card h3{font-family:'Instrument Serif',serif;font-size:20px;margin-bottom:4px;letter-spacing:-.3px}
+.analytics-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.chart-wrap{position:relative;height:200px}
+.strength-score-wrap{display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.score-ring-big{position:relative;width:120px;height:120px;flex-shrink:0}
+.score-ring-big svg{width:120px;height:120px}
+.score-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-big-num{font-family:'Instrument Serif',serif;font-size:32px;line-height:1}
+.score-big-denom{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.score-breakdown{flex:1;min-width:200px}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.score-row-label{font-size:12px;font-weight:600;width:120px;flex-shrink:0}
+.score-bar-track{flex:1;height:7px;background:#f0ede8;border-radius:100px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:100px;transition:width .6s ease}
+.score-row-val{font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:600;width:32px;text-align:right}
+.score-verdict{margin-top:16px;padding:14px 18px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.5}
+.search-wrap{position:relative;margin-bottom:16px}
+.search-input{width:100%;padding:13px 18px 13px 44px;border:1.5px solid var(--border);border-radius:12px;font-family:'Sora',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s}
+.search-input:focus{border-color:var(--ink)}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.1);z-index:200;max-height:280px;overflow-y:auto;display:none}
+.search-results.open{display:block}
+.search-result-item{padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .12s}
+.search-result-item:last-child{border-bottom:none}
+.search-result-item:hover{background:var(--paper)}
+.sri-name{font-size:14px;font-weight:700}
+.sri-meta{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ══ ADMIN ══ */
+#adminPanel{display:none;min-height:100vh;background:var(--admin-bg);color:var(--admin-text);font-family:'Sora',sans-serif}
+.admin-header{background:#0d1117;border-bottom:1px solid var(--admin-border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:50}
+.admin-logo{font-family:'Instrument Serif',serif;font-size:22px;color:var(--admin-text)}
+.admin-logo span{color:var(--accent);font-style:italic}
+.admin-badge{background:rgba(200,240,60,.12);color:var(--accent);border:1px solid rgba(200,240,60,.3);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:4px 10px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase}
+.admin-actions{display:flex;gap:8px;align-items:center}
+.btn-admin-sm{background:rgba(255,255,255,.06);color:var(--admin-muted);border:1px solid var(--admin-border);font-family:'Sora',sans-serif;font-size:12px;font-weight:600;padding:8px 16px;border-radius:100px;cursor:pointer;transition:all .15s}
+.btn-admin-sm:hover{background:rgba(255,255,255,.1);color:var(--admin-text)}
+.btn-admin-danger{background:rgba(255,77,77,.1);color:#ff4d4d;border:1px solid rgba(255,77,77,.2)}
+.btn-admin-danger:hover{background:rgba(255,77,77,.2)}
+.admin-body{padding:32px;max-width:1100px;margin:0 auto}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.admin-stat{background:var(--admin-card);border:1px solid var(--admin-border);border-radius:14px;padding:20px 18px}
+.admin-stat-num{font-family:'Instrument Serif',serif;font-size:36px;color:var(--admin-text);line-height:1;margin-bottom:4px}
+.admin-stat-label{font-size:11px;color:var(--admin-muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.admin-stat-sub{font-size:12px;color:var(--accent);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.admin-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:24px}
+.admin-card{background:var(--admin-card);border:1px solid var(--admin-border);border-radius:16px;padding:24px}
+.admin-card-title{font-size:14px;font-weight:700;color:var(--admin-text);margin-bottom:4px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+.admin-card-sub{font-size:12px;color:var(--admin-muted);margin-bottom:20px}
+.admin-chart-wrap{height:200px;position:relative}
+.admin-table{width:100%;border-collapse:collapse;font-size:13px}
+.admin-table th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--admin-border);font-size:10px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--admin-muted);font-weight:600}
+.admin-table td{padding:12px 12px;border-bottom:1px solid rgba(48,54,61,.5);color:var(--admin-text);vertical-align:middle}
+.admin-table tr:last-child td{border-bottom:none}
+.admin-table tr:hover td{background:rgba(255,255,255,.02)}
+.admin-pill{display:inline-block;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:100px}
+.pill-new{background:rgba(34,197,94,.15);color:#22c55e}
+.pill-return{background:rgba(59,130,246,.15);color:#60a5fa}
+.pill-desktop{background:rgba(139,92,246,.15);color:#a78bfa}
+.pill-mobile{background:rgba(249,115,22,.15);color:#fb923c}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.admin-empty{text-align:center;padding:40px 20px;color:var(--admin-muted);font-size:14px}
+.setup-card{background:var(--admin-card);border:1px solid rgba(200,240,60,.3);border-radius:16px;padding:28px;margin-bottom:24px}
+.setup-title{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.setup-desc{font-size:13px;color:var(--admin-muted);line-height:1.7;margin-bottom:16px}
+.setup-step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.setup-num{background:rgba(200,240,60,.15);color:var(--accent);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0;margin-top:1px}
+.setup-text{font-size:13px;color:var(--admin-muted);line-height:1.6}
+.setup-code{background:rgba(0,0,0,.4);border:1px solid var(--admin-border);border-radius:8px;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);margin:8px 0;overflow-x:auto;white-space:pre}
+
+/* ══ MODAL ══ */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(10,10,15,.6);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--card);border-radius:20px;padding:32px 28px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.2)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.modal-title{font-family:'Instrument Serif',serif;font-size:24px;letter-spacing:-.5px}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1;padding:4px}
+.modal-close:hover{color:var(--ink)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Sora',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+.field textarea{min-height:90px;resize:vertical}
+.modal-save{width:100%;background:var(--ink);color:#fff;border:none;font-family:'Sora',sans-serif;font-size:14px;font-weight:700;padding:14px;border-radius:12px;cursor:pointer;margin-top:8px;transition:all .15s}
+.modal-save:hover{background:#2a2a3e}
+
+/* ══ TOAST ══ */
+#toast{display:none;position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;padding:12px 24px;border-radius:100px;font-family:'Sora',sans-serif;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.15);white-space:nowrap}
+#toast.success{background:#d1fae5;color:#065f46}
+#toast.error{background:#fee2e2;color:#991b1b}
+#toast.info{background:#dbeafe;color:#1e40af}
+
+/* ══ MOBILE ══ */
+@media(max-width:768px){
+  .land-nav{padding:16px 20px}.land-hero{grid-template-columns:1fr;padding:48px 24px}
+  .hero-right{display:none}.hero-left{padding-right:0}
+  .features-grid{grid-template-columns:1fr}.land-features{padding:60px 24px}
+  .land-footer{padding:20px 24px}.app-header{padding:0 16px}
+  .app-body{padding:20px 16px 80px}.reminder-bar{padding:8px 16px}
+  .analytics-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}
+  .admin-stats{grid-template-columns:repeat(2,1fr)}.admin-grid{grid-template-columns:1fr}
+  .admin-body{padding:20px 16px}.admin-header{padding:16px}
+  .modal-box{padding:24px 20px}
+}
+@media(max-width:480px){
+  .admin-stats{grid-template-columns:1fr 1fr}
+  .app-tab{font-size:12px;padding:9px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LANDING ══════════ -->
+<div id="landing">
+  <nav class="land-nav">
+    <div class="logo">Apply<span>Wise</span></div>
+    <div class="land-nav-links">
+      <button class="btn-ghost" onclick="showAuth()">Log In</button>
+      <button class="btn-primary" onclick="showAuth('signup')">Get Started Free →</button>
+    </div>
+  </nav>
+  <section style="flex:1;background:var(--cream)">
+    <div class="land-hero">
+      <div class="hero-left">
+        <div class="hero-badge">Free · No credit card needed</div>
+        <h1 class="hero-h1">Track your path to your <em>dream school</em></h1>
+        <p class="hero-sub">ApplyWise helps high schoolers organize their extracurriculars, academics, essays, and college list — with analytics and a strength score so you always know where you stand.</p>
+        <div class="hero-cta">
+          <button class="btn-large" onclick="showAuth('signup')">Start Tracking — Free</button>
+          <span class="hero-note">✓ Free account &nbsp;✓ Data syncs everywhere &nbsp;✓ Strength score</span>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="float-badge top-right">🎓 Class of 2027</div>
+        <div class="mock-card">
+          <div class="mock-header"><div class="mock-title">My Application</div>
+            <div class="mock-ring"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="#e0ddd6" stroke-width="4"/><circle cx="24" cy="24" r="18" fill="none" stroke="#c8f03c" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="34" stroke-linecap="round" transform="rotate(-90 24 24)"/></svg><div class="mock-pct">70%</div></div>
+          </div>
+          <div class="mock-row"><div class="mock-icon">📚</div><div><div class="mock-label">Academics</div><div class="mock-val">AP Calc BC · 5</div></div><div class="mock-tag" style="background:#f3eeff;color:#5b21b6;margin-left:auto">AP/IB</div></div>
+          <div class="mock-row"><div class="mock-icon">🏆</div><div><div class="mock-label">Activity</div><div class="mock-val">Robotics — Captain</div></div><div class="mock-tag" style="background:#f2ffe8;color:#3a7a00;margin-left:auto">Leadership</div></div>
+          <div class="mock-row"><div class="mock-icon">📊</div><div><div class="mock-label">EC Strength</div><div class="mock-val">8.2 / 10</div></div><div class="mock-tag" style="background:#e8fff0;color:#0a7a35;margin-left:auto">Strong</div></div>
+          <div class="mock-row"><div class="mock-icon">🎓</div><div><div class="mock-label">College</div><div class="mock-val">Georgia Tech</div></div><div class="mock-tag" style="background:#fff2f2;color:#cc2222;margin-left:auto">Reach</div></div>
+        </div>
+        <div class="float-badge bottom-left">📊 Strength: 8.2/10</div>
+      </div>
+    </div>
+  </section>
+  <section class="land-features">
+    <div class="features-inner">
+      <div class="features-label">ApplyWise v3 features</div>
+      <h2 class="features-h2">Built like a real product.<br/>Free for every student.</h2>
+      <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon">🔐</div><div class="feature-title">Real Accounts</div><div class="feature-desc">Sign up with email or Google. Your data syncs across all your devices automatically.</div></div>
+        <div class="feature-card"><div class="feature-icon">📊</div><div class="feature-title">Analytics Dashboard</div><div class="feature-desc">GPA tracker, test score trends, college list breakdown — all visualized with interactive charts.</div></div>
+        <div class="feature-card"><div class="feature-icon">💪</div><div class="feature-title">EC Strength Score</div><div class="feature-desc">Get a 0–10 score on your extracurricular profile based on leadership, award level, and longevity.</div></div>
+        <div class="feature-card"><div class="feature-icon">🔍</div><div class="feature-title">College Search</div><div class="feature-desc">Search 100+ US colleges with acceptance rates and deadlines — add them in one click.</div></div>
+        <div class="feature-card"><div class="feature-icon">📱</div><div class="feature-title">Mobile Friendly</div><div class="feature-desc">Works great on your phone, tablet, or laptop. Big touch targets, smooth scrolling.</div></div>
+        <div class="feature-card"><div class="feature-icon">🔒</div><div class="feature-title">Private & Secure</div><div class="feature-desc">Your data is protected by Supabase — the same database tech used by Fortune 500 companies.</div></div>
+      </div>
+    </div>
+  </section>
+  <footer class="land-footer">
+    <div class="footer-left"><strong>ApplyWise v3</strong> — made for students, by a student.</div>
+    <div class="footer-right">free · secure · real accounts</div>
+  </footer>
+</div>
+
+<!-- ══════════ AUTH WALL ══════════ -->
+<div id="authWall">
+  <div class="auth-box">
+    <div class="auth-logo">Apply<span>Wise</span></div>
+    <div class="auth-sub" id="authSub">Sign in to access your tracker</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Log In</button>
+      <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <!-- Google -->
+    <button class="btn-google" onclick="signInWithGoogle()">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 6.294C4.672 4.169 6.656 3.58 9 3.58z"/></svg>
+      Continue with Google
+    </button>
+    <div class="auth-divider">or</div>
+    <div class="auth-field"><label>Email</label><input type="email" id="authEmail" placeholder="you@school.edu" onkeydown="if(event.key==='Enter')handleAuth()"/></div>
+    <div class="auth-field"><label>Password</label><input type="password" id="authPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleAuth()"/></div>
+    <div class="auth-field" id="confirmField" style="display:none"><label>Confirm Password</label><input type="password" id="authConfirm" placeholder="••••••••"/></div>
+    <button class="btn-auth" id="authBtn" onclick="handleAuth()">Log In</button>
+    <div class="auth-error" id="authError"></div>
+    <div style="text-align:center;margin-top:16px">
+      <button onclick="showLanding()" style="background:none;border:none;color:var(--muted);font-family:'Sora',sans-serif;font-size:12px;cursor:pointer">← Back to home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+  <header class="app-header">
+    <div class="app-top">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div class="app-brand">Apply<span>Wise</span></div>
+        <button class="btn-outline-sm" onclick="showLanding()" style="padding:6px 12px;font-size:11px">← Home</button>
+      </div>
+      <div class="app-actions">
+        <span id="userEmailBadge" style="font-size:11px;color:rgba(255,255,255,.35);font-family:'JetBrains Mono',monospace"></span>
+        <button class="btn-save" onclick="saveToCloud()">☁ Save</button>
+        <button class="btn-outline-sm" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+    <div class="app-hero">
+      <div>
+        <div class="app-name" id="appName">My Application</div>
+        <div class="app-meta" id="appMeta">Fill in your profile to get started</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Completion</span><span id="pctLabel">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="app-tabs">
+      <button class="app-tab active" onclick="switchTab('profile',this)">👤 Profile</button>
+      <button class="app-tab" onclick="switchTab('analytics',this)">📊 Analytics</button>
+      <button class="app-tab" onclick="switchTab('academics',this)">📚 Academics</button>
+      <button class="app-tab" onclick="switchTab('ecs',this)">🏆 Activities</button>
+      <button class="app-tab" onclick="switchTab('awards',this)">🥇 Awards</button>
+      <button class="app-tab" onclick="switchTab('essays',this)">✍️ Essays</button>
+      <button class="app-tab" onclick="switchTab('colleges',this)">🎓 Colleges</button>
+    </div>
+  </header>
+  <div class="reminder-bar">☁️ Your data auto-saves to the cloud. Click <strong>Save</strong> to push changes immediately.</div>
+  <div class="app-body">
+    <div id="tab-profile">
+      <div class="profile-panel">
+        <div class="sec-header" style="margin-bottom:0"><div class="sec-title">Personal Info</div><button class="btn-edit" onclick="openModal('profile')">✏️ Edit</button></div>
+        <div style="margin-top:20px" id="profileRows"></div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+    <div id="tab-analytics" style="display:none">
+      <div class="sec-header"><div class="sec-title">Analytics</div></div>
+      <div class="analytics-card" style="margin-bottom:16px">
+        <h3>💪 EC Strength Score</h3>
+        <div class="analytics-sub">Based on leadership roles, award levels, and years of involvement</div>
+        <div class="strength-score-wrap" id="strengthWrap"></div>
+        <div class="score-verdict" id="scoreVerdict"></div>
+      </div>
+      <div class="analytics-grid">
+        <div class="analytics-card"><h3>📈 GPA by Year</h3><div class="analytics-sub">Unweighted GPA trend</div><div class="chart-wrap"><canvas id="gpaChart"></canvas></div></div>
+        <div class="analytics-card"><h3>📝 Test Scores</h3><div class="analytics-sub">SAT / ACT over time</div><div class="chart-wrap"><canvas id="scoreChart"></canvas></div></div>
+        <div class="analytics-card"><h3>🎓 College Breakdown</h3><div class="analytics-sub">Safety / Match / Reach / Dream</div><div class="chart-wrap"><canvas id="collegeChart"></canvas></div></div>
+        <div class="analytics-card"><h3>✍️ Essay Progress</h3><div class="analytics-sub">Status of all essays</div><div class="chart-wrap"><canvas id="essayChart"></canvas></div></div>
+      </div>
+    </div>
+    <div id="tab-academics" style="display:none"><div class="sec-header"><div class="sec-title">Academic Records</div><button class="btn-add" onclick="openModal('academics')">+ Add Entry</button></div><div class="items-list" id="list-academics"></div></div>
+    <div id="tab-ecs" style="display:none"><div class="sec-header"><div class="sec-title">Activities</div><button class="btn-add" onclick="openModal('ecs')">+ Add Activity</button></div><div class="items-list" id="list-ecs"></div></div>
+    <div id="tab-awards" style="display:none"><div class="sec-header"><div class="sec-title">Honors &amp; Awards</div><button class="btn-add" onclick="openModal('awards')">+ Add Award</button></div><div class="items-list" id="list-awards"></div></div>
+    <div id="tab-essays" style="display:none"><div class="sec-header"><div class="sec-title">Essays &amp; Writing</div><button class="btn-add" onclick="openModal('essays')">+ Add Essay</button></div><div class="items-list" id="list-essays"></div></div>
+    <div id="tab-colleges" style="display:none">
+      <div class="sec-header"><div class="sec-title">College List</div><button class="btn-add" onclick="openModal('colleges')">+ Add College</button></div>
+      <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" id="collegeSearch" placeholder="Search colleges to add..." oninput="searchColleges(this.value)" onblur="setTimeout(()=>closeSearch(),200)"/><div class="search-results" id="searchResults"></div></div>
+      <div class="items-list" id="list-colleges"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN ══════════ -->
+<div id="adminPanel">
+  <div class="admin-header">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="admin-logo">Apply<span>Wise</span></div>
+      <div class="admin-badge">🔒 Admin Only</div>
+    </div>
+    <div class="admin-actions">
+      <button class="btn-admin-sm" onclick="loadAdminData()">↻ Refresh</button>
+      <button class="btn-admin-sm" onclick="exportAdminCSV()">⬇ Export CSV</button>
+      <button class="btn-admin-sm btn-admin-danger" onclick="showApp()">Exit Admin</button>
+    </div>
+  </div>
+  <div class="admin-body">
+    <!-- Setup guide if Supabase not configured -->
+    <div class="setup-card" id="setupGuide">
+      <div class="setup-title">⚡ Connect Supabase to Enable Live Data</div>
+      <div class="setup-desc">Right now the admin dashboard shows demo data. Follow these steps once to connect your real Supabase database — takes about 5 minutes.</div>
+      <div class="setup-step"><div class="setup-num">1</div><div class="setup-text">Go to <strong style="color:var(--accent)">supabase.com</strong> → create a free account → New Project</div></div>
+      <div class="setup-step"><div class="setup-num">2</div><div class="setup-text">In your project, go to <strong style="color:var(--accent)">SQL Editor</strong> and run this to create your tables:</div></div>
+      <div class="setup-code">-- Paste this in Supabase SQL Editor and click Run
+create table if not exists page_visits (
+  id uuid default gen_random_uuid() primary key,
+  created_at timestamptz default now(),
+  page text default 'landing',
+  device text,
+  browser text,
+  referrer text,
+  session_id text
+);
+
+create table if not exists user_profiles (
+  id uuid references auth.users primary key,
+  email text,
+  created_at timestamptz default now(),
+  last_login timestamptz default now(),
+  login_count int default 1,
+  tracker_data jsonb default '{}'
+);
+
+-- Allow anyone to insert visits (no login needed)
+alter table page_visits enable row level security;
+create policy "Anyone can log visits" on page_visits for insert with check (true);
+create policy "Only admin reads visits" on page_visits for select using (auth.email() = 'Bemwaemad123@gmail.com');
+
+alter table user_profiles enable row level security;
+create policy "Users own their profile" on user_profiles for all using (auth.uid() = id);</div>
+      <div class="setup-step"><div class="setup-num">3</div><div class="setup-text">Go to <strong style="color:var(--accent)">Project Settings → API</strong>. Copy your Project URL and anon public key.</div></div>
+      <div class="setup-step"><div class="setup-num">4</div><div class="setup-text">Open this HTML file in a text editor. Find the <strong style="color:var(--accent)">SUPABASE CONFIG</strong> section at the top of the script and paste your keys there. That's it!</div></div>
+      <div class="setup-step"><div class="setup-num">5</div><div class="setup-text">Replace <strong style="color:var(--accent)">Bemwaemad123@gmail.com</strong> in the SQL above with your own email so only you can read the admin data.</div></div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="admin-stats" id="adminStats">
+      <div class="admin-stat"><div class="admin-stat-num" id="aStat1">—</div><div class="admin-stat-label">Total Visits</div><div class="admin-stat-sub" id="aStatSub1">all time</div></div>
+      <div class="admin-stat"><div class="admin-stat-num" id="aStat2">—</div><div class="admin-stat-label">Unique Users</div><div class="admin-stat-sub" id="aStatSub2">signed up</div></div>
+      <div class="admin-stat"><div class="admin-stat-num" id="aStat3">—</div><div class="admin-stat-label">Today's Visits</div><div class="admin-stat-sub" id="aStatSub3">last 24h</div></div>
+      <div class="admin-stat"><div class="admin-stat-num" id="aStat4">—</div><div class="admin-stat-label">Return Rate</div><div class="admin-stat-sub" id="aStatSub4">returning users</div></div>
+    </div>
+
+    <div class="admin-grid">
+      <!-- Traffic chart -->
+      <div class="admin-card">
+        <div class="admin-card-title">📈 Traffic — Last 14 Days</div>
+        <div class="admin-card-sub">Daily page visits</div>
+        <div class="admin-chart-wrap"><canvas id="adminTrafficChart"></canvas></div>
+      </div>
+      <!-- Device breakdown -->
+      <div class="admin-card">
+        <div class="admin-card-title">📱 Devices</div>
+        <div class="admin-card-sub">Desktop vs Mobile</div>
+        <div class="admin-chart-wrap"><canvas id="adminDeviceChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Recent visits table -->
+    <div class="admin-card" style="margin-bottom:20px">
+      <div class="admin-card-title">🕐 Recent Page Visits</div>
+      <div class="admin-card-sub">Last 50 visits to your site</div>
+      <div id="visitsTable"><div class="admin-empty">Loading...</div></div>
+    </div>
+
+    <!-- Users table -->
+    <div class="admin-card">
+      <div class="admin-card-title">👥 Registered Users</div>
+      <div class="admin-card-sub">Everyone who has signed up</div>
+      <div id="usersTable"><div class="admin-empty">Loading...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-title" id="modalTitle">Edit</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  ⚙️  SUPABASE CONFIG — PASTE YOUR KEYS HERE
+// ══════════════════════════════════════════════════
+const SUPABASE_URL = 'https://inmokaafmxojpgnnhtal.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlubW9rYWFmbXhvanBnbm5odGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzNTY0MzEsImV4cCI6MjA4OTkzMjQzMX0.JmuSMKfGtQm6XW9Nco2x4_S9B7kvasFtmy3ybOFu86c';
+const ADMIN_EMAIL = 'Bemwaemad123@gmail.com'; // Only this email sees the admin panel
+// ══════════════════════════════════════════════════
+
+const CONFIGURED = SUPABASE_URL !== 'https://inmokaafmxojpgnnhtal.supabase.co';
+let sb = null;
+if (CONFIGURED) {
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+// ── app data ──
+const STORAGE_KEY = 'applywise-v3';
+let appData = {
+  profile:{name:'',school:'',gpa:'',grade:'10th (Sophomore)',gradYear:'2027',dream:''},
+  academics:[],ecs:[],awards:[],essays:[],colleges:[]
+};
+let currentUser = null;
+let editSection = null, editIdx = null, charts = {};
+let adminCharts = {};
+
+// ══ SESSION ID for visit tracking ══
+const SESSION_ID = (() => {
+  let s = sessionStorage.getItem('aw_session');
+  if (!s) { s = Math.random().toString(36).slice(2); sessionStorage.setItem('aw_session', s); }
+  return s;
+})();
+
+// ══════════ VISIT TRACKING ══════════
+async function trackVisit(page = 'landing') {
+  if (!CONFIGURED) return;
+  const device = /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+  const browser = (() => {
+    const ua = navigator.userAgent;
+    if (ua.includes('Chrome')) return 'Chrome';
+    if (ua.includes('Firefox')) return 'Firefox';
+    if (ua.includes('Safari')) return 'Safari';
+    if (ua.includes('Edge')) return 'Edge';
+    return 'Other';
+  })();
+  try {
+    await sb.from('page_visits').insert({
+      page, device, browser,
+      referrer: document.referrer || 'direct',
+      session_id: SESSION_ID
+    });
+  } catch {}
+}
+
+// ══════════ AUTH ══════════
+function showLanding() {
+  hide('authWall'); hide('app'); hide('adminPanel');
+  show('landing', 'flex');
+}
+function showAuth(mode = 'login') {
+  hide('landing'); hide('app'); hide('adminPanel');
+  show('authWall', 'flex');
+  switchAuthTab(mode);
+}
+function switchAuthTab(mode) {
+  const isLogin = mode === 'login';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+  document.getElementById('authBtn').textContent = isLogin ? 'Log In' : 'Create Account';
+  document.getElementById('authSub').textContent = isLogin ? 'Sign in to access your tracker' : 'Create your free ApplyWise account';
+  document.getElementById('confirmField').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('authError').textContent = '';
+  window._authMode = mode;
+}
+
+async function handleAuth() {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPassword').value;
+  const confirm = document.getElementById('authConfirm').value;
+  const btn = document.getElementById('authBtn');
+  const errEl = document.getElementById('authError');
+  errEl.textContent = '';
+
+  if (!email || !pass) { errEl.textContent = 'Please fill in all fields.'; return; }
+
+  if (!CONFIGURED) {
+    // DEMO MODE — no Supabase, just show app
+    currentUser = { email, id: 'demo' };
+    loadLocalData();
+    enterApp();
+    toast('✅ Logged in (demo mode — connect Supabase to save to cloud)', 'info');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Please wait...';
+
+  try {
+    let result;
+    if (window._authMode === 'signup') {
+      if (pass !== confirm) { errEl.textContent = "Passwords don't match."; btn.disabled = false; btn.textContent = 'Create Account'; return; }
+      result = await sb.auth.signUp({ email, password: pass });
+      if (result.error) throw result.error;
+      toast('✅ Account created! Check your email to confirm.');
+    } else {
+      result = await sb.auth.signInWithPassword({ email, password: pass });
+      if (result.error) throw result.error;
+    }
+  } catch (e) {
+    errEl.textContent = e.message || 'Auth error. Try again.';
+    btn.disabled = false;
+    btn.textContent = window._authMode === 'signup' ? 'Create Account' : 'Log In';
+  }
+}
+
+async function signInWithGoogle() {
+  if (!CONFIGURED) {
+    toast('Connect Supabase first to enable Google sign-in.', 'error');
+    return;
+  }
+  await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+}
+
+async function signOut() {
+  if (CONFIGURED && sb) await sb.auth.signOut();
+  currentUser = null;
+  appData = { profile:{name:'',school:'',gpa:'',grade:'10th (Sophomore)',gradYear:'2027',dream:''}, academics:[],ecs:[],awards:[],essays:[],colleges:[] };
+  showLanding();
+  toast('Signed out.');
+}
+
+async function enterApp() {
+  hide('landing'); hide('authWall'); hide('adminPanel');
+  show('app', 'flex');
+  document.getElementById('app').style.flexDirection = 'column';
+  if (currentUser) {
+    document.getElementById('userEmailBadge').textContent = currentUser.email;
+    // Log login visit
+    trackVisit('app');
+    // Update last login in DB
+    if (CONFIGURED) {
+      await sb.from('user_profiles').upsert({
+        id: currentUser.id,
+        email: currentUser.email,
+        last_login: new Date().toISOString(),
+      }, { onConflict: 'id' });
+      // Load cloud data
+      await loadCloudData();
+    } else {
+      loadLocalData();
+    }
+  }
+  renderAll();
+}
+
+// ══════════ SUPABASE DATA OPS ══════════
+async function saveToCloud() {
+  if (!CONFIGURED || !currentUser) {
+    // fallback to local
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    toast('✅ Saved locally (connect Supabase to sync)');
+    return;
+  }
+  try {
+    const { error } = await sb.from('user_profiles').upsert({
+      id: currentUser.id,
+      email: currentUser.email,
+      tracker_data: appData,
+      last_login: new Date().toISOString()
+    }, { onConflict: 'id' });
+    if (error) throw error;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    toast('☁️ Saved to cloud!');
+  } catch (e) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    toast('✅ Saved locally. Cloud sync failed: ' + e.message, 'error');
+  }
+}
+
+async function loadCloudData() {
+  try {
+    const { data, error } = await sb.from('user_profiles').select('tracker_data').eq('id', currentUser.id).single();
+    if (!error && data?.tracker_data && Object.keys(data.tracker_data).length > 0) {
+      appData = { ...appData, ...data.tracker_data };
+      return;
+    }
+  } catch {}
+  loadLocalData();
+}
+
+function loadLocalData() {
+  try {
+    const r = localStorage.getItem(STORAGE_KEY);
+    if (r) appData = { ...appData, ...JSON.parse(r) };
+  } catch {}
+}
+
+// ══════════ ADMIN ══════════
+function showAdmin() {
+  hide('landing'); hide('authWall'); hide('app');
+  show('adminPanel', 'block');
+  loadAdminData();
+  document.getElementById('setupGuide').style.display = CONFIGURED ? 'none' : 'block';
+}
+
+async function loadAdminData() {
+  if (!CONFIGURED) {
+    renderDemoAdmin();
+    return;
+  }
+  try {
+    // Visits
+    const { data: visits } = await sb.from('page_visits').select('*').order('created_at', { ascending: false }).limit(200);
+    // Users
+    const { data: users } = await sb.from('user_profiles').select('*').order('created_at', { ascending: false });
+    renderAdminDashboard(visits || [], users || []);
+  } catch (e) {
+    toast('Admin load error: ' + e.message, 'error');
+    renderDemoAdmin();
+  }
+}
+
+function renderDemoAdmin() {
+  // Build realistic demo data
+  const now = Date.now();
+  const visits = Array.from({length:87}, (_,i) => ({
+    created_at: new Date(now - i*3.4*3600000).toISOString(),
+    page: ['landing','app'][Math.random()>.4?0:1],
+    device: Math.random()>.4?'desktop':'mobile',
+    browser: ['Chrome','Safari','Firefox','Edge'][Math.floor(Math.random()*4)],
+    referrer: ['direct','google.com','instagram.com','reddit.com'][Math.floor(Math.random()*4)],
+    session_id: Math.random().toString(36).slice(2)
+  }));
+  const users = [
+    {email:'alex.t@student.edu',created_at:new Date(now-86400000*5).toISOString(),last_login:new Date(now-3600000).toISOString(),login_count:7},
+    {email:'jordan.m@gmail.com',created_at:new Date(now-86400000*3).toISOString(),last_login:new Date(now-7200000).toISOString(),login_count:4},
+    {email:'priya.k@school.org',created_at:new Date(now-86400000*2).toISOString(),last_login:new Date(now-86400000).toISOString(),login_count:2},
+    {email:'chris.w@edu.net',created_at:new Date(now-86400000).toISOString(),last_login:new Date(now-900000).toISOString(),login_count:3},
+    {email:'maya.l@gmail.com',created_at:new Date(now-3600000*5).toISOString(),last_login:new Date(now-1800000).toISOString(),login_count:1},
+  ];
+  renderAdminDashboard(visits, users);
+}
+
+function renderAdminDashboard(visits, users) {
+  const now = new Date();
+  const todayStr = now.toDateString();
+  const todayVisits = visits.filter(v => new Date(v.created_at).toDateString() === todayStr).length;
+  const sessions = new Set(visits.map(v => v.session_id)).size;
+  const returnUsers = users.filter(u => (u.login_count || 1) > 1).length;
+  const returnRate = users.length ? Math.round(returnUsers / users.length * 100) : 0;
+
+  document.getElementById('aStat1').textContent = visits.length;
+  document.getElementById('aStat2').textContent = users.length;
+  document.getElementById('aStat3').textContent = todayVisits;
+  document.getElementById('aStat4').textContent = returnRate + '%';
+  document.getElementById('aStatSub1').textContent = sessions + ' unique sessions';
+  document.getElementById('aStatSub2').textContent = users.length + ' accounts';
+  document.getElementById('aStatSub3').textContent = 'since midnight';
+  document.getElementById('aStatSub4').textContent = returnUsers + ' returned';
+
+  renderAdminTrafficChart(visits);
+  renderAdminDeviceChart(visits);
+  renderVisitsTable(visits.slice(0, 50));
+  renderUsersTable(users);
+}
+
+function renderAdminTrafficChart(visits) {
+  if (adminCharts.traffic) { adminCharts.traffic.destroy(); }
+  const labels = [], counts = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.toDateString();
+    labels.push(d.toLocaleDateString('en',{month:'short',day:'numeric'}));
+    counts.push(visits.filter(v => new Date(v.created_at).toDateString() === ds).length);
+  }
+  const ctx = document.getElementById('adminTrafficChart').getContext('2d');
+  adminCharts.traffic = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ data: counts, borderColor: '#c8f03c', backgroundColor: 'rgba(200,240,60,0.1)', borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#c8f03c', tension: 0.4, fill: true }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false }, ticks: { color: '#8b949e', font: { family: 'JetBrains Mono', size: 10 } } },
+                y: { grid: { color: 'rgba(48,54,61,0.8)' }, ticks: { color: '#8b949e', font: { family: 'JetBrains Mono', size: 10 }, stepSize: 1 } } } }
+  });
+}
+
+function renderAdminDeviceChart(visits) {
+  if (adminCharts.device) { adminCharts.device.destroy(); }
+  const desktop = visits.filter(v => v.device === 'desktop').length;
+  const mobile = visits.filter(v => v.device === 'mobile').length;
+  const ctx = document.getElementById('adminDeviceChart').getContext('2d');
+  adminCharts.device = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: ['Desktop', 'Mobile'], datasets: [{ data: [desktop || 1, mobile || 1], backgroundColor: ['#8b5cf6','#f97316'], borderWidth: 0, spacing: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: 'bottom', labels: { color: '#8b949e', font: { family: 'JetBrains Mono', size: 11 }, padding: 16 } } } }
+  });
+}
+
+function renderVisitsTable(visits) {
+  const el = document.getElementById('visitsTable');
+  if (!visits.length) { el.innerHTML = '<div class="admin-empty">No visits recorded yet.</div>'; return; }
+  el.innerHTML = `<table class="admin-table"><thead><tr>
+    <th>Time</th><th>Page</th><th>Device</th><th>Browser</th><th>Referrer</th>
+  </tr></thead><tbody>${visits.map(v => `<tr>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--admin-muted)">${fmtTime(v.created_at)}</td>
+    <td><span class="admin-pill ${v.page==='app'?'pill-return':'pill-new'}">${v.page||'landing'}</span></td>
+    <td><span class="admin-pill ${v.device==='mobile'?'pill-mobile':'pill-desktop'}">${v.device||'—'}</span></td>
+    <td style="color:var(--admin-muted);font-size:12px">${v.browser||'—'}</td>
+    <td style="color:var(--admin-muted);font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${v.referrer||'direct'}</td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+function renderUsersTable(users) {
+  const el = document.getElementById('usersTable');
+  if (!users.length) { el.innerHTML = '<div class="admin-empty">No users signed up yet.</div>'; return; }
+  el.innerHTML = `<table class="admin-table"><thead><tr>
+    <th>Email</th><th>Signed Up</th><th>Last Login</th><th>Logins</th><th>Type</th>
+  </tr></thead><tbody>${users.map(u => `<tr>
+    <td style="font-weight:600">${u.email||'—'}</td>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--admin-muted)">${fmtTime(u.created_at)}</td>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--admin-muted)">${fmtTime(u.last_login)}</td>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:12px">${u.login_count||1}</td>
+    <td><span class="admin-pill ${(u.login_count||1)>1?'pill-return':'pill-new'}">${(u.login_count||1)>1?'Returning':'New'}</span></td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+function fmtTime(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  const now = new Date();
+  const diffMs = now - d;
+  const diffMins = Math.floor(diffMs / 60000);
+  if (diffMins < 1) return 'just now';
+  if (diffMins < 60) return diffMins + 'm ago';
+  if (diffMins < 1440) return Math.floor(diffMins/60) + 'h ago';
+  return d.toLocaleDateString('en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function exportAdminCSV() {
+  const rows = [['Time','Page','Device','Browser','Referrer']];
+  document.querySelectorAll('#visitsTable tbody tr').forEach(tr => {
+    const cells = [...tr.querySelectorAll('td')].map(td => td.textContent.trim());
+    rows.push(cells);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'applywise_visits.csv'; a.click();
+}
+
+// ══════════ INIT — check auth state ══════════
+(async () => {
+  // Track landing visit
+  trackVisit('landing');
+
+  // Check URL for admin
+  if (window.location.search.includes('admin=true') || window.location.hash === '#admin') {
+    if (CONFIGURED && sb) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user?.email === ADMIN_EMAIL) {
+        currentUser = session.user;
+        showAdmin(); return;
+      } else {
+        toast('Admin access denied.', 'error');
+      }
+    } else {
+      // Demo mode admin
+      showAdmin(); return;
+    }
+  }
+
+  if (CONFIGURED && sb) {
+    // Listen for auth state
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        currentUser = session.user;
+        if (session.user.email === ADMIN_EMAIL && (window.location.search.includes('admin=true') || window.location.hash === '#admin')) {
+          showAdmin();
+        } else {
+          await enterApp();
+        }
+      }
+    });
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) {
+      currentUser = session.user;
+      await enterApp();
+      return;
+    }
+  }
+  showLanding();
+})();
+
+// ══════════ COLLEGE DB ══════════
+const COLLEGES=[
+  {name:'MIT',location:'Cambridge, MA',acceptance:'4%',deadline:'Jan 1'},
+  {name:'Harvard University',location:'Cambridge, MA',acceptance:'4%',deadline:'Jan 1'},
+  {name:'Stanford University',location:'Stanford, CA',acceptance:'4%',deadline:'Jan 2'},
+  {name:'Yale University',location:'New Haven, CT',acceptance:'5%',deadline:'Jan 2'},
+  {name:'Princeton University',location:'Princeton, NJ',acceptance:'5%',deadline:'Jan 1'},
+  {name:'Columbia University',location:'New York, NY',acceptance:'4%',deadline:'Jan 1'},
+  {name:'University of Pennsylvania',location:'Philadelphia, PA',acceptance:'7%',deadline:'Jan 5'},
+  {name:'Brown University',location:'Providence, RI',acceptance:'6%',deadline:'Jan 5'},
+  {name:'Dartmouth College',location:'Hanover, NH',acceptance:'7%',deadline:'Jan 2'},
+  {name:'Cornell University',location:'Ithaca, NY',acceptance:'11%',deadline:'Jan 2'},
+  {name:'Duke University',location:'Durham, NC',acceptance:'7%',deadline:'Jan 2'},
+  {name:'Vanderbilt University',location:'Nashville, TN',acceptance:'7%',deadline:'Jan 1'},
+  {name:'Northwestern University',location:'Evanston, IL',acceptance:'7%',deadline:'Jan 3'},
+  {name:'Johns Hopkins University',location:'Baltimore, MD',acceptance:'7%',deadline:'Jan 2'},
+  {name:'Carnegie Mellon University',location:'Pittsburgh, PA',acceptance:'14%',deadline:'Jan 2'},
+  {name:'Rice University',location:'Houston, TX',acceptance:'9%',deadline:'Jan 1'},
+  {name:'Notre Dame',location:'Notre Dame, IN',acceptance:'15%',deadline:'Jan 1'},
+  {name:'Georgetown University',location:'Washington, DC',acceptance:'15%',deadline:'Jan 10'},
+  {name:'Emory University',location:'Atlanta, GA',acceptance:'18%',deadline:'Jan 1'},
+  {name:'UC Berkeley',location:'Berkeley, CA',acceptance:'14%',deadline:'Nov 30'},
+  {name:'UCLA',location:'Los Angeles, CA',acceptance:'14%',deadline:'Nov 30'},
+  {name:'UC San Diego',location:'La Jolla, CA',acceptance:'24%',deadline:'Nov 30'},
+  {name:'Georgia Tech',location:'Atlanta, GA',acceptance:'16%',deadline:'Jan 2'},
+  {name:'University of Michigan',location:'Ann Arbor, MI',acceptance:'17%',deadline:'Feb 1'},
+  {name:'University of Virginia',location:'Charlottesville, VA',acceptance:'20%',deadline:'Jan 1'},
+  {name:'UNC Chapel Hill',location:'Chapel Hill, NC',acceptance:'19%',deadline:'Jan 15'},
+  {name:'University of Florida',location:'Gainesville, FL',acceptance:'31%',deadline:'Nov 1'},
+  {name:'University of Texas at Austin',location:'Austin, TX',acceptance:'29%',deadline:'Dec 1'},
+  {name:'Ohio State University',location:'Columbus, OH',acceptance:'54%',deadline:'Feb 1'},
+  {name:'NYU',location:'New York, NY',acceptance:'21%',deadline:'Jan 1'},
+  {name:'Boston University',location:'Boston, MA',acceptance:'19%',deadline:'Jan 4'},
+  {name:'Northeastern University',location:'Boston, MA',acceptance:'18%',deadline:'Nov 1'},
+  {name:'Tufts University',location:'Medford, MA',acceptance:'13%',deadline:'Jan 4'},
+  {name:'Tulane University',location:'New Orleans, LA',acceptance:'13%',deadline:'Jan 15'},
+  {name:'Howard University',location:'Washington, DC',acceptance:'38%',deadline:'Feb 15'},
+  {name:'Spelman College',location:'Atlanta, GA',acceptance:'36%',deadline:'Feb 1'},
+  {name:'Harvey Mudd College',location:'Claremont, CA',acceptance:'13%',deadline:'Jan 5'},
+  {name:'Williams College',location:'Williamstown, MA',acceptance:'9%',deadline:'Jan 1'},
+  {name:'Amherst College',location:'Amherst, MA',acceptance:'11%',deadline:'Jan 3'},
+  {name:'Swarthmore College',location:'Swarthmore, PA',acceptance:'9%',deadline:'Jan 3'},
+  {name:'Pomona College',location:'Claremont, CA',acceptance:'7%',deadline:'Jan 8'},
+  {name:'Bowdoin College',location:'Brunswick, ME',acceptance:'9%',deadline:'Jan 6'},
+  {name:'Wesleyan University',location:'Middletown, CT',acceptance:'17%',deadline:'Jan 1'},
+  {name:'Davidson College',location:'Davidson, NC',acceptance:'16%',deadline:'Jan 10'},
+  {name:'Grinnell College',location:'Grinnell, IA',acceptance:'16%',deadline:'Jan 15'},
+  {name:'Carleton College',location:'Northfield, MN',acceptance:'18%',deadline:'Jan 15'},
+  {name:'Reed College',location:'Portland, OR',acceptance:'33%',deadline:'Jan 15'},
+  {name:'Oberlin College',location:'Oberlin, OH',acceptance:'33%',deadline:'Jan 15'},
+  {name:'Purdue University',location:'West Lafayette, IN',acceptance:'53%',deadline:'Feb 1'},
+  {name:'University of Illinois Urbana-Champaign',location:'Champaign, IL',acceptance:'45%',deadline:'Nov 1'},
+];
+
+function searchColleges(q){
+  const el=document.getElementById('searchResults');
+  if(!q||q.length<2){el.classList.remove('open');return;}
+  const matches=COLLEGES.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())).slice(0,8);
+  if(!matches.length){el.classList.remove('open');return;}
+  el.innerHTML=matches.map(c=>`<div class="search-result-item" onclick="addCollegeFromSearch('${c.name.replace(/'/g,"\\'")}','${c.acceptance}','${c.deadline}','${c.location.replace(/'/g,"\\'")}')"><div class="sri-name">${c.name}</div><div class="sri-meta">${c.location} · Acceptance: ${c.acceptance} · Deadline: ${c.deadline}</div></div>`).join('');
+  el.classList.add('open');
+}
+function closeSearch(){document.getElementById('searchResults').classList.remove('open');}
+function addCollegeFromSearch(name,acceptance,deadline,location){
+  const n=parseInt(acceptance);
+  const type=n<=10?'Reach':n<=25?'Match':'Safety';
+  appData.colleges.push({name,type,major:'',deadline,notes:`${location} · Acceptance: ${acceptance}`});
+  renderAll(); closeSearch();
+  document.getElementById('collegeSearch').value='';
+  toast('✅ Added '+name+'!');
+}
+
+// ══════════ STRENGTH SCORE ══════════
+function calcStrength(){
+  const ecs=appData.ecs;const awards=appData.awards;
+  if(!ecs.length&&!awards.length)return null;
+  const leaderRoles=['president','captain','founder','director','chair','editor','lead','chief','officer','head'];
+  const leaderCount=ecs.filter(e=>leaderRoles.some(r=>(e.role||'').toLowerCase().includes(r))).length;
+  const leaderScore=Math.min(10,ecs.length?((leaderCount/ecs.length)*10+leaderCount*1.5):0);
+  const levelPts={International:10,National:8,State:5,Regional:3,School:1};
+  const awardScore=awards.length?Math.min(10,awards.reduce((s,a)=>s+(levelPts[a.level]||1),0)/awards.length*2+awards.length*0.5):0;
+  const yearsCount=ecs.filter(e=>(e.years||'').includes('Present')||(e.years||'').match(/\d{4}/)).length;
+  const longevityScore=Math.min(10,ecs.length?(yearsCount/ecs.length)*7+Math.min(ecs.length,6)*0.5:0);
+  const cats=new Set(ecs.map(e=>e.category||'Other'));
+  const breadthScore=Math.min(10,cats.size*2);
+  const volumeScore=Math.min(10,ecs.length*1.2+awards.length*0.8);
+  const overall=leaderScore*.28+awardScore*.25+longevityScore*.22+breadthScore*.12+volumeScore*.13;
+  return{overall:Math.min(10,+overall.toFixed(1)),leader:+leaderScore.toFixed(1),awards:+awardScore.toFixed(1),longevity:+longevityScore.toFixed(1),breadth:+breadthScore.toFixed(1),volume:+volumeScore.toFixed(1)};
+}
+function renderStrength(){
+  const score=calcStrength();
+  const wrap=document.getElementById('strengthWrap');
+  const verdict=document.getElementById('scoreVerdict');
+  if(!score){wrap.innerHTML='<p style="color:var(--muted);font-size:14px">Add activities and awards to see your strength score.</p>';verdict.style.display='none';return;}
+  const pct=(score.overall/10)*100;
+  const color=score.overall>=8?'#22c55e':score.overall>=6?'#f59e0b':'#f97316';
+  const r=52;const circ=2*Math.PI*r;const offset=circ*(1-pct/100);
+  wrap.innerHTML=`<div class="score-ring-big"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#f0ede8" stroke-width="8"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 60 60)"/></svg><div class="score-ring-center"><div class="score-big-num">${score.overall}</div><div class="score-big-denom">/ 10</div></div></div>
+  <div class="score-breakdown">${[['Leadership',score.leader,'#22c55e'],['Award Level',score.awards,'#3b82f6'],['Longevity',score.longevity,'#8b5cf6'],['Breadth',score.breadth,'#f59e0b'],['Volume',score.volume,'#f97316']].map(([l,v,c])=>`<div class="score-row"><div class="score-row-label">${l}</div><div class="score-bar-track"><div class="score-bar-fill" style="width:${v*10}%;background:${c}"></div></div><div class="score-row-val">${v}</div></div>`).join('')}</div>`;
+  const verdicts=[[8.5,'🔥 Exceptional — Your EC profile is highly competitive at top schools.','#d1fae5','#065f46'],[7,'💪 Strong — Solid profile. Focus on leadership and national-level awards.','#dbeafe','#1e40af'],[5,'📈 Developing — Add leadership roles and aim for higher-level competitions.','#fef3c7','#92400e'],[0,'🌱 Just starting — Sophomores have plenty of time to build this up!','#fff1f2','#9f1239']];
+  const [,msg,bg,fg]=verdicts.find(([t])=>score.overall>=t)||verdicts[3];
+  verdict.style.display='block';verdict.style.background=bg;verdict.style.color=fg;verdict.textContent=msg;
+}
+
+// ══════════ CHARTS ══════════
+const CD={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{family:'JetBrains Mono',size:10}}},y:{grid:{color:'#f0ede8'},ticks:{font:{family:'JetBrains Mono',size:10}}}}};
+function dc(k){if(charts[k]){charts[k].destroy();delete charts[k];}}
+function renderAnalytics(){
+  renderStrength();
+  dc('gpa');dc('score');dc('college');dc('essay');
+  // GPA
+  const gradeOrder=['9th (Freshman)','10th (Sophomore)','11th (Junior)','12th (Senior)'];
+  const gradeGPAs={};
+  appData.academics.filter(a=>a.gpa).forEach(a=>{if(!gradeGPAs[a.grade])gradeGPAs[a.grade]=[];gradeGPAs[a.grade].push(parseFloat(a.gpa));});
+  const curGPA=parseFloat(appData.profile.gpa);
+  if(curGPA&&appData.profile.grade&&!gradeGPAs[appData.profile.grade])gradeGPAs[appData.profile.grade]=[curGPA];
+  const gpLabels=gradeOrder.filter(g=>gradeGPAs[g]);
+  const gpVals=gpLabels.map(g=>{const arr=gradeGPAs[g];return(arr.reduce((s,v)=>s+v,0)/arr.length).toFixed(2);});
+  charts.gpa=new Chart(document.getElementById('gpaChart').getContext('2d'),{type:'line',data:{labels:gpLabels.length?gpLabels.map(g=>g.split(' ')[0]):['9th','10th','11th','12th'],datasets:[{data:gpLabels.length?gpVals:[null,null,null,null],borderColor:'#c8f03c',backgroundColor:'rgba(200,240,60,0.1)',borderWidth:3,pointRadius:5,pointBackgroundColor:'#c8f03c',tension:0.4,fill:true}]},options:{...CD,plugins:{...CD.plugins,title:{display:!gpLabels.length,text:'Add GPA in Academics tab',color:'#9999aa',font:{size:12}}}}});
+  // Test scores
+  const tests=appData.academics.filter(a=>(a.type==='SAT'||a.type==='ACT')&&a.score);
+  charts.score=new Chart(document.getElementById('scoreChart').getContext('2d'),{type:'bar',data:{labels:tests.length?tests.map(t=>t.type+' '+(t.grade||'').split(' ')[0]):['SAT','ACT'],datasets:[{data:tests.length?tests.map(t=>parseFloat(t.score)||0):[null,null],backgroundColor:['#3b82f6','#8b5cf6','#22c55e','#f59e0b'],borderRadius:6,borderSkipped:false}]},options:{...CD,plugins:{...CD.plugins,title:{display:!tests.length,text:'Add SAT/ACT in Academics tab',color:'#9999aa',font:{size:12}}}}});
+  // College
+  const cc={Safety:0,Match:0,Reach:0,Dream:0};appData.colleges.forEach(c=>cc[c.type]=(cc[c.type]||0)+1);
+  const hasC=Object.values(cc).some(v=>v>0);
+  charts.college=new Chart(document.getElementById('collegeChart').getContext('2d'),{type:'doughnut',data:{labels:Object.keys(cc),datasets:[{data:hasC?Object.values(cc):[1,1,1,1],backgroundColor:['#22c55e','#3b82f6','#f97316','#f43f5e'],borderWidth:0,spacing:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{font:{family:'JetBrains Mono',size:10},padding:12}},title:{display:!hasC,text:'Add colleges to see breakdown',color:'#9999aa',font:{size:12}}}}});
+  // Essays
+  const ec={Brainstorm:0,Outline:0,Draft:0,Revising:0,Done:0};appData.essays.forEach(e=>ec[e.status||'Brainstorm']=(ec[e.status||'Brainstorm']||0)+1);
+  const hasE=Object.values(ec).some(v=>v>0);
+  charts.essay=new Chart(document.getElementById('essayChart').getContext('2d'),{type:'bar',data:{labels:Object.keys(ec),datasets:[{data:hasE?Object.values(ec):[0,0,0,0,0],backgroundColor:['#e2e8f0','#bfdbfe','#93c5fd','#60a5fa','#22c55e'],borderRadius:6,borderSkipped:false}]},options:{...CD,plugins:{...CD.plugins,title:{display:!hasE,text:'Add essays to see progress',color:'#9999aa',font:{size:12}}}}});
+}
+
+// ══════════ RENDER ══════════
+function renderAll(){renderHeader();renderProfile();['academics','ecs','awards','essays','colleges'].forEach(renderList);}
+function renderHeader(){
+  const p=appData.profile;
+  document.getElementById('appName').textContent=p.name||'My Application';
+  const meta=[p.grade,p.gradYear?'Class of '+p.gradYear:'',p.school].filter(Boolean).join(' · ');
+  document.getElementById('appMeta').textContent=meta||'Fill in your profile to get started';
+  let score=0;if(p.name)score++;if(appData.academics.length)score++;if(appData.ecs.length)score++;if(appData.awards.length)score++;if(appData.essays.length)score++;if(appData.colleges.length)score++;
+  const pct=Math.round(score/6*100);
+  document.getElementById('pctLabel').textContent=pct+'%';
+  document.getElementById('progressFill').style.width=pct+'%';
+}
+function renderProfile(){
+  const p=appData.profile;
+  const rows=[['Name',p.name],['School',p.school],['GPA',p.gpa],['Grade',p.grade],['Grad Year',p.gradYear],['Dream School',p.dream]];
+  document.getElementById('profileRows').innerHTML=rows.map(([k,v])=>`<div class="profile-row"><div class="profile-key">${k}</div><div class="profile-val ${v?'':'empty'}">${v||'Not set'}</div></div>`).join('');
+  document.getElementById('statsGrid').innerHTML=[['Activities',appData.ecs.length,'🏆'],['Awards',appData.awards.length,'🥇'],['Essays',appData.essays.length,'✍️'],['Colleges',appData.colleges.length,'🎓']].map(([l,n,i])=>`<div class="stat-card"><div class="stat-icon">${i}</div><div class="stat-num">${n}</div><div class="stat-label">${l}</div></div>`).join('');
+}
+function renderList(section){
+  const el=document.getElementById('list-'+section);const items=appData[section];
+  if(!items.length){const cfg={academics:['📚','Add your courses, AP classes, and test scores'],ecs:['🏆','Track your clubs, sports, jobs, and hobbies'],awards:['🥇','Log competitions, honors, and recognition'],essays:['✍️','Track prompts, drafts, and essay status'],colleges:['🎓','Search colleges above or add manually']};const[icon,text]=cfg[section];
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">${icon}</div><p class="empty-text">${text}</p><button class="btn-dashed" onclick="openModal('${section}')">+ Add manually</button></div>`;return;}
+  el.innerHTML=items.map((item,i)=>buildCard(section,item,i)).join('');
+}
+function buildCard(section,item,i){
+  let name='',sub='',desc='',tagHtml='';
+  if(section==='academics'){name=item.name;sub=[item.type,item.score].filter(Boolean).join(' · ');desc=item.notes;tagHtml=tag(item.grade||item.type||'Course','blue');}
+  else if(section==='ecs'){name=item.name;sub=[item.role,item.years].filter(Boolean).join(' · ');desc=item.description;const catColor={Leadership:'lime',Community:'green',STEM:'blue',Arts:'purple',Sports:'yellow'};const c=Object.keys(catColor).find(k=>(item.category||'').includes(k));tagHtml=tag(item.category||'Other',c?catColor[c]:'gray');}
+  else if(section==='awards'){name=item.name;sub=item.year;desc=item.notes;tagHtml=tag(item.level||'School',{National:'yellow',International:'yellow',State:'lime',Regional:'blue',School:'green'}[item.level]||'green');}
+  else if(section==='essays'){name=item.title;sub=[item.type,item.wordCount?item.wordCount+' words':''].filter(Boolean).join(' · ');desc=item.prompt;tagHtml=tag(item.status||'Brainstorm',{Done:'green',Revising:'lime',Draft:'blue',Outline:'gray',Brainstorm:'gray'}[item.status]||'gray');}
+  else if(section==='colleges'){name=item.name;sub=[item.major,item.deadline?'Deadline: '+item.deadline:''].filter(Boolean).join(' · ');desc=item.notes;tagHtml=tag(item.type||'Match',{Reach:'red',Dream:'red',Match:'blue',Safety:'green'}[item.type]||'blue');}
+  return`<div class="item-card"><div class="item-left"><div class="item-name">${name||'Untitled'}</div>${sub?`<div class="item-sub">${sub}</div>`:''}${desc?`<div class="item-desc">${desc}</div>`:''}<div class="item-actions"><button class="btn-sm btn-sm-edit" onclick="openModal('${section}',${i})">Edit</button><button class="btn-sm btn-sm-del" onclick="removeItem('${section}',${i})">Remove</button></div></div><div style="flex-shrink:0">${tagHtml}</div></div>`;
+}
+function tag(label,color){return`<span class="tag tag-${color}">${label}</span>`;}
+function removeItem(section,i){appData[section].splice(i,1);renderAll();}
+
+// ══════════ MODALS ══════════
+const MODAL_CONFIGS={
+  profile:{title:'Edit Profile',fields:[{key:'name',label:'Full Name',placeholder:'Your name'},{key:'school',label:'High School',placeholder:'School name'},{key:'gpa',label:'Current GPA',placeholder:'e.g. 3.8'},{key:'grade',label:'Grade',type:'select',options:['9th (Freshman)','10th (Sophomore)','11th (Junior)','12th (Senior)']},{key:'gradYear',label:'Graduation Year',placeholder:'e.g. 2027'},{key:'dream',label:'Dream School',placeholder:'e.g. MIT, Harvard...'}]},
+  academics:{title:'Academic Entry',fields:[{key:'name',label:'Course / Test Name',placeholder:'e.g. AP Chemistry, SAT'},{key:'type',label:'Type',type:'select',options:['Course','AP/IB','SAT','ACT','SAT Subject','Dual Enrollment','Other']},{key:'score',label:'Score / Grade',placeholder:'e.g. 95, 1520, A+'},{key:'gpa',label:'GPA This Year (for chart)',placeholder:'e.g. 3.9'},{key:'grade',label:'Year Taken',type:'select',options:['9th (Freshman)','10th (Sophomore)','11th (Junior)','12th (Senior)']},{key:'notes',label:'Notes',type:'textarea',placeholder:'Any context...'}]},
+  ecs:{title:'Activity',fields:[{key:'name',label:'Activity Name',placeholder:'e.g. Robotics Club'},{key:'category',label:'Category',type:'select',options:['Leadership','Sports/Athletics','Arts/Music/Theater','STEM/Research','Community Service','Work/Internship','Academic Club','Content Creation','Other']},{key:'role',label:'Your Role',placeholder:'e.g. President, Captain'},{key:'years',label:'Years Active',placeholder:'e.g. 2024–Present'},{key:'description',label:'Description / Impact',type:'textarea',placeholder:'What did you do? What impact?'}]},
+  awards:{title:'Award / Honor',fields:[{key:'name',label:'Award Name',placeholder:'e.g. National Merit Scholar'},{key:'level',label:'Level',type:'select',options:['School','Regional','State','National','International']},{key:'year',label:'Year',placeholder:'e.g. 2025'},{key:'notes',label:'Notes',type:'textarea',placeholder:'Any context...'}]},
+  essays:{title:'Essay',fields:[{key:'title',label:'Essay Title / Label',placeholder:'e.g. Common App Main Essay'},{key:'type',label:'Type',type:'select',options:['Common App','Supplement','Scholarship','Short Answer','Other']},{key:'status',label:'Status',type:'select',options:['Brainstorm','Outline','Draft','Revising','Done']},{key:'wordCount',label:'Word Count',placeholder:'e.g. 650'},{key:'prompt',label:'Prompt',type:'textarea',placeholder:'Paste the essay prompt here...'}]},
+  colleges:{title:'College',fields:[{key:'name',label:'College Name',placeholder:'e.g. University of Michigan'},{key:'type',label:'Type',type:'select',options:['Safety','Match','Reach','Dream']},{key:'major',label:'Intended Major',placeholder:'e.g. Computer Science'},{key:'deadline',label:'Application Deadline',placeholder:'e.g. Jan 1, 2027'},{key:'notes',label:'Notes',type:'textarea',placeholder:'Why this school?'}]},
+};
+function openModal(section,idx=null){
+  editSection=section;editIdx=idx;
+  const cfg=MODAL_CONFIGS[section];
+  const existing=idx!==null?(section==='profile'?appData.profile:appData[section][idx]):{};
+  document.getElementById('modalTitle').textContent=(idx!==null?'Edit ':'Add ')+cfg.title;
+  document.getElementById('modalBody').innerHTML=cfg.fields.map(f=>{
+    const val=existing[f.key]||'';
+    if(f.type==='select')return`<div class="field"><label>${f.label}</label><select id="f_${f.key}">${f.options.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select></div>`;
+    if(f.type==='textarea')return`<div class="field"><label>${f.label}</label><textarea id="f_${f.key}" placeholder="${f.placeholder||''}">${val}</textarea></div>`;
+    return`<div class="field"><label>${f.label}</label><input id="f_${f.key}" type="text" value="${val}" placeholder="${f.placeholder||''}"/></div>`;
+  }).join('')+`<button class="modal-save" onclick="saveModal()">Save</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');editSection=null;editIdx=null;}
+function saveModal(){
+  const cfg=MODAL_CONFIGS[editSection];const obj={};
+  cfg.fields.forEach(f=>{obj[f.key]=document.getElementById('f_'+f.key).value;});
+  if(editSection==='profile'){appData.profile={...appData.profile,...obj};}
+  else{if(editIdx!==null)appData[editSection][editIdx]=obj;else appData[editSection].push(obj);}
+  renderAll();closeModal();
+}
+
+// ══════════ MISC ══════════
+function switchTab(name,btn){
+  document.querySelectorAll('.app-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
+  document.getElementById('tab-'+name).style.display='block';
+  if(name==='analytics')renderAnalytics();
+}
+function show(id,display='block'){document.getElementById(id).style.display=display;}
+function hide(id){document.getElementById(id).style.display='none';}
+function toast(msg,type='success'){
+  const el=document.getElementById('toast');el.textContent=msg;el.className=type;el.style.display='block';
+  setTimeout(()=>el.style.display='none',3000);
+}
+</script>
+</body>
+</html>
